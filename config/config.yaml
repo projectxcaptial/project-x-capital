@@ -1,0 +1,6 @@
+project:
+  name: "Project X Capital"
+  version: "1.0.0"
+
+account:
+  starting_balance: 1000.00
