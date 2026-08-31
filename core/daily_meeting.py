@@ -1,4 +1,4 @@
-"""08:00 IST runner — full firm attends. Governance chairs."""
+"""08:00 IST runner — full firm attends. Faults feed Reputation before the sheet."""
 
 from __future__ import annotations
 
@@ -21,16 +21,21 @@ def run_daily_meeting(
     gov = agents["governance"]
     memory = agents["memory"]
     present = list(agents.keys())
-    agents["platform"].check()
-    agents["dataeng"].check(eyes.last_snapshot)
-    agents["qa"].check(present)
-    agents["people"].attendance(present)
-    agents["conduct"].review([])
+    memory.record(agents["platform"].check())
+    memory.record(agents["dataeng"].check(eyes.last_snapshot))
+    memory.record(agents["qa"].check(present))
+    memory.record(agents["people"].attendance(present))
     yesterday = (datetime.now(tz=IST) - timedelta(days=1)).strftime("%Y-%m-%d")
     closed = memory.closed_on(yesterday)
     recent = memory.query(date=yesterday)
     autopsy = agents["autopsy"].review(recent)
-    faults = agents["faults"].classify([])
+    memory.record(autopsy)
+    faults = agents["faults"].scan(recent)
+    memory.record(faults)
+    applied = agents["reputation"].apply_faults(agents, faults)
+    memory.record(applied)
+    conduct_flags = [{"code": c} for c in faults.payload.get("codes") or []]
+    memory.record(agents["conduct"].review(conduct_flags))
     agents["playbook"].add(
         "no new lesson" if not autopsy.payload.get("cases") else "see autopsy",
         source={"autopsy": autopsy.payload, "faults": faults.payload},
