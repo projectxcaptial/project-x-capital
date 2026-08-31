@@ -1,6 +1,22 @@
 project:
-  name: "Project X Capital"
-  version: "1.0.0"
+  name: Project X Capital
+  version: 1.0.0
 
 account:
   starting_balance: 1000.00
+  currency: USD
+  mode: paper
+
+risk:
+  per_trade: 0.01
+  daily: 0.02
+  weekly: 0.05
+  kill: 0.05
+
+universe:
+  - EURUSD
+  - GBPUSD
+
+session:
+  tz: Asia/Kolkata
+  meeting: "08:00"
