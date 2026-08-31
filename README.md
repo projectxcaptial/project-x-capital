@@ -13,14 +13,13 @@ Paper book $1,000 USD. Live is off until the founder says go live.
 - Professional Risk and Kill Switch
 - Quantum Dashboard (target)
 
-## Now on main
+## Roster (all attend 08:00)
 
-- `agents/base_agent.py` — shared contract
-- `agents/risk.py` — sole sizer, caps, kill latch
-- `agents/eyes.py` — quotes, session, calendar ingest
-- `agents/governance.py` — 08:00 chair
-- `agents/memory.py` — append-only event store (JSONL until Kafka)
-- `python main.py meeting` — daily sheet (Memory fills OPEN / CLOSED_YD)
+Eyes, Macro, Factors, Teacher, Strategist, Risk, Execution, Memory, Reputation, Governance.
+
+## Commands
+
+- `python main.py meeting` — daily sheet with all ten on ATTENDING / REPUTATION
 - `python main.py quote EURUSD` — Eyes public snapshot, logged
 - `python main.py memory --instrument EURUSD` — query the store
 

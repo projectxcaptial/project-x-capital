@@ -7,8 +7,21 @@ from typing import Any
 
 from agents.base_agent import BaseAgent, Event
 from agents.risk import RiskAgent
+from agents.roster import ROSTER
 
 IST = timezone(timedelta(hours=5, minutes=30))
+LABEL = {
+    "eyes": "Eyes",
+    "macro": "Macro",
+    "factors": "Factors",
+    "teacher": "Teacher",
+    "strategist": "Strategist",
+    "risk": "Risk",
+    "execution": "Execution",
+    "memory": "Memory",
+    "reputation": "Reputation",
+    "governance": "Governance",
+}
 
 
 class GovernanceAgent(BaseAgent):
@@ -35,8 +48,10 @@ class GovernanceAgent(BaseAgent):
         plans = (plan or [])[:3]
         while len(plans) < 3:
             plans.append("none")
-        rep = reputation or {}
-        rep_line = " ".join(f"{k}={v:.2f}" for k, v in rep.items()) or "MISSING"
+        raw = reputation or {}
+        board = {name: float(raw.get(name, 0.0)) for name in ROSTER}
+        rep_line = " ".join(f"{LABEL[name]}={board[name]:.2f}" for name in ROSTER)
+        attending = " ".join(LABEL[name] for name in ROSTER)
         halt = kill == "TRIPPED" or risk.day_loss_pct >= risk.daily_cap or risk.week_loss_pct >= risk.weekly_cap
         text = (
             f"PXC DAILY 08:00 IST  {now_ist.strftime('%Y-%m-%d')}\n"
@@ -47,6 +62,7 @@ class GovernanceAgent(BaseAgent):
             f"WEEK_PNL: {week_usd:.2f} ({risk.week_loss_pct * 100:.2f}% / {risk.weekly_cap * 100:.2f}% cap)\n"
             f"OPEN: {', '.join(open_positions) if open_positions else 'none'}\n"
             f"CLOSED_YD: {', '.join(closed_yd) if closed_yd else 'none'}\n"
+            f"ATTENDING: {attending}\n"
             f"REPUTATION: {rep_line}\n"
             f"CALENDAR: {cal if cal else 'MISSING'}\n"
             f"PLAN: 1) {plans[0]}  2) {plans[1]}  3) {plans[2]}\n"
@@ -54,7 +70,13 @@ class GovernanceAgent(BaseAgent):
         )
         return self.emit(
             "governance.daily",
-            {"text": text, "status": "HALT" if halt else "CONTINUE", "kill": kill},
+            {
+                "text": text,
+                "status": "HALT" if halt else "CONTINUE",
+                "kill": kill,
+                "attending": list(ROSTER),
+                "reputation": board,
+            },
         )
 
     def rearm(self, risk: RiskAgent, founder_authorized: bool) -> Event:
