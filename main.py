@@ -13,6 +13,12 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("meeting", help="print the 08:00 IST daily sheet")
     q = sub.add_parser("quote", help="Eyes public snapshot (paper)")
     q.add_argument("instrument", nargs="?", default="EURUSD")
+    mem = sub.add_parser("memory", help="query the event store")
+    mem.add_argument("--date")
+    mem.add_argument("--instrument")
+    mem.add_argument("--agent")
+    mem.add_argument("--trade-id")
+    mem.add_argument("--type")
     args = parser.parse_args(argv)
 
     print("Project X Capital - Quantum Trading System")
@@ -27,11 +33,27 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "quote":
         from agents.eyes import EyesAgent
+        from agents.memory import MemoryAgent
 
         ev = EyesAgent().fetch_public(args.instrument)
+        MemoryAgent().record(ev)
         print()
         print(json.dumps(ev.payload, indent=2, default=str))
         return 0 if not ev.payload.get("missing") else 2
+
+    if args.cmd == "memory":
+        from agents.memory import MemoryAgent
+
+        rows = MemoryAgent().query(
+            date=args.date,
+            instrument=args.instrument,
+            agent=args.agent,
+            trade_id=args.trade_id,
+            type=args.type,
+        )
+        print()
+        print(json.dumps(rows, indent=2, default=str))
+        return 0
 
     return 0
 

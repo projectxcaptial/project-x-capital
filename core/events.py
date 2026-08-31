@@ -1,0 +1,12 @@
+"""Typed event names. Do not invent a second bus."""
+
+TICKET = "execution.ticket"
+FILL = "execution.fill"
+CLOSE = "execution.close"
+FLATTEN = "execution.flatten"
+VETO = "risk.veto"
+PASS = "risk.pass"
+KILL = "risk.kill"
+MEETING = "governance.daily"
+SNAPSHOT = "eyes.snapshot"
+REARM = "governance.rearm"
