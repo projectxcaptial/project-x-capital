@@ -7,21 +7,9 @@ from typing import Any
 
 from agents.base_agent import BaseAgent, Event
 from agents.risk import RiskAgent
-from agents.roster import ROSTER
+from agents.roster import DEPARTMENTS, DEPT_LABEL, LABEL, ROSTER
 
 IST = timezone(timedelta(hours=5, minutes=30))
-LABEL = {
-    "eyes": "Eyes",
-    "macro": "Macro",
-    "factors": "Factors",
-    "teacher": "Teacher",
-    "strategist": "Strategist",
-    "risk": "Risk",
-    "execution": "Execution",
-    "memory": "Memory",
-    "reputation": "Reputation",
-    "governance": "Governance",
-}
 
 
 class GovernanceAgent(BaseAgent):
@@ -50,8 +38,11 @@ class GovernanceAgent(BaseAgent):
             plans.append("none")
         raw = reputation or {}
         board = {name: float(raw.get(name, 0.0)) for name in ROSTER}
-        rep_line = " ".join(f"{LABEL[name]}={board[name]:.2f}" for name in ROSTER)
         attending = " ".join(LABEL[name] for name in ROSTER)
+        dept_lines = []
+        for dept, names in DEPARTMENTS.items():
+            bits = " ".join(f"{LABEL[n]}={board[n]:.2f}" for n in names)
+            dept_lines.append(f"DEPT {DEPT_LABEL[dept]}: {bits}")
         halt = kill == "TRIPPED" or risk.day_loss_pct >= risk.daily_cap or risk.week_loss_pct >= risk.weekly_cap
         text = (
             f"PXC DAILY 08:00 IST  {now_ist.strftime('%Y-%m-%d')}\n"
@@ -63,7 +54,8 @@ class GovernanceAgent(BaseAgent):
             f"OPEN: {', '.join(open_positions) if open_positions else 'none'}\n"
             f"CLOSED_YD: {', '.join(closed_yd) if closed_yd else 'none'}\n"
             f"ATTENDING: {attending}\n"
-            f"REPUTATION: {rep_line}\n"
+            + "\n".join(dept_lines)
+            + "\n"
             f"CALENDAR: {cal if cal else 'MISSING'}\n"
             f"PLAN: 1) {plans[0]}  2) {plans[1]}  3) {plans[2]}\n"
             f"STATUS: {'HALT' if halt else 'CONTINUE'}"

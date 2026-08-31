@@ -1,11 +1,11 @@
-"""08:00 IST runner — all ten agents attend. Governance chairs."""
+"""08:00 IST runner — full firm attends. Governance chairs."""
 
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from agents.roster import assemble, board
 from agents.risk import RiskAgent
+from agents.roster import assemble, board
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -20,18 +20,28 @@ def run_daily_meeting(
     eyes = agents["eyes"]
     gov = agents["governance"]
     memory = agents["memory"]
-    reputation = agents["reputation"]
-    teacher = agents["teacher"]
-    pairs = instruments or tuple(risk.universe)
-    if fetch_quotes:
-        for inst in pairs:
-            snap = eyes.fetch_public(inst)
-            memory.record(snap)
+    present = list(agents.keys())
+    agents["platform"].check()
+    agents["dataeng"].check(eyes.last_snapshot)
+    agents["qa"].check(present)
+    agents["people"].attendance(present)
+    agents["conduct"].review([])
     yesterday = (datetime.now(tz=IST) - timedelta(days=1)).strftime("%Y-%m-%d")
     closed = memory.closed_on(yesterday)
-    teacher.after_close([])
-    rep_ev = reputation.snapshot(agents)
-    memory.record(rep_ev)
+    recent = memory.query(date=yesterday)
+    autopsy = agents["autopsy"].review(recent)
+    faults = agents["faults"].classify([])
+    agents["playbook"].add(
+        "no new lesson" if not autopsy.payload.get("cases") else "see autopsy",
+        source={"autopsy": autopsy.payload, "faults": faults.payload},
+    )
+    agents["teacher"].after_close([])
+    if fetch_quotes:
+        for inst in instruments or tuple(risk.universe):
+            snap = eyes.fetch_public(inst)
+            memory.record(snap)
+    pairs = instruments or tuple(risk.universe)
+    memory.record(agents["reputation"].snapshot(agents))
     ev = gov.daily_meeting(
         risk,
         calendar=eyes.calendar,
