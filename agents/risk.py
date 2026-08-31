@@ -101,6 +101,11 @@ class RiskAgent(BaseAgent):
             return {"ok": False, "veto": "entry or stop missing"}
         if entry_f == stop_f:
             return {"ok": False, "veto": "stop equals entry"}
+        side = str(setup.get("side") or "").upper()
+        if side == "LONG" and stop_f >= entry_f:
+            return {"ok": False, "veto": "inverted stop"}
+        if side == "SHORT" and stop_f <= entry_f:
+            return {"ok": False, "veto": "inverted stop"}
 
         r = STYLE_MAX[style] if requested_r is None else float(requested_r)
         r = min(r, STYLE_MAX[style], self.per_trade)

@@ -19,10 +19,13 @@ def main(argv: list[str] | None = None) -> int:
     mem.add_argument("--agent")
     mem.add_argument("--trade-id")
     mem.add_argument("--type")
+    bt = sub.add_parser("backtest", help="paper toy-swing backtest")
+    bt.add_argument("instrument", nargs="?", default="EURUSD")
+    bt.add_argument("--range", dest="rng", default="3mo")
     args = parser.parse_args(argv)
 
     print("Project X Capital - Quantum Trading System")
-    print("10 AI Agents | Factor Investing | RL Optimized | MODE=PAPER")
+    print("MODE=PAPER")
 
     if args.cmd == "meeting":
         from core.daily_meeting import run_daily_meeting
@@ -53,6 +56,14 @@ def main(argv: list[str] | None = None) -> int:
         )
         print()
         print(json.dumps(rows, indent=2, default=str))
+        return 0
+
+    if args.cmd == "backtest":
+        from core.backtest import run_backtest
+
+        result = run_backtest(args.instrument, rng=args.rng)
+        print()
+        print(json.dumps(result, indent=2, default=str))
         return 0
 
     return 0
